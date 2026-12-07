@@ -754,16 +754,16 @@ function loopSet(name,on,freq=900,vol=.08){if(muted)on=false;const a=on?ac():AC;
 /* ====================== THREE SETUP ====================== */
 const cv=$('#cv');
 let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){$('#loading').textContent='このブラウザでは3D表示（WebGL）が使えません';throw e}
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:SET.quality!=='low',powerPreference:'high-performance'})}catch(e){$('#loading').textContent='このブラウザでは3D表示（WebGL）が使えません';throw e}
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=SET.quality==='high'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0d0705);scene.fog=new THREE.Fog(0x0d0705,7,14);
 const camera=new THREE.PerspectiveCamera(68,1280/720,.03,30);camera.rotation.order='YXZ';
 const CAM0=V(.1,1.68,.74);camera.position.copy(CAM0);
 const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 let AUTOQ='mid';function gfxLv(){const q=SET.quality||'auto';if(q==='high'||q==='mid'||q==='low')return q;return IS_TOUCH?'low':AUTOQ}
 function lowQ(){return gfxLv()==='low'}
-function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`scale(${s})`;renderer.setPixelRatio(Math.min({high:1.5,mid:1.25,low:1}[gfxLv()]||1,s*(devicePixelRatio||1)));renderer.setSize(1280,720,false);renderer.shadowMap.enabled=!lowQ();if(typeof applyGfx==='function')try{applyGfx()}catch(e){}}
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$('#stage').style.transform=`scale(${s})`;renderer.setPixelRatio(Math.min({high:1.5,mid:1,low:.85}[gfxLv()]||1,s*(devicePixelRatio||1)));renderer.setSize(1280,720,false);renderer.shadowMap.enabled=!lowQ();if(typeof applyGfx==='function')try{applyGfx()}catch(e){}}
 addEventListener('resize',fit);fit();
 
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.userData={c,x};return t}
@@ -1267,7 +1267,7 @@ function makeCustomer3D(L){
 let H=null; // item in hand
 const P={x:640,y:400,down:false,act:null,dx:0,dy:0};
 const D={ticket:1};
-function newDay(o){if(ST.board)clearBoardVis();setTimeout(()=>{if(G&&S&&!G.prac){G.ev=evToday();G.wx=G.tutorial?'sunny':wxOf(S.day);G.regPlan=regPlan();try{ensureP4();G.coupleToday=couplePlanToday();G.coupleAt=rnd(.15,.5);G.celebToday=celebPlanToday();G.celebAt=rnd(.25,.7);G.renAt=renDue()?rnd(.3,.7):null;ensureP5();endBlackout();G.hap=hapPlan();G.vipToday=(S.resv&&S.resv.day===S.day&&!G.tutorial&&!NET.on)?rnd(.12,.4):null;cupStart();setTimeout(perfWarm,1500);try{vqBottles();vqRoom();applyGfx()}catch(e){console.warn(e)}if(G.hap)setTimeout(()=>{if(G&&G.hap&&G.hap.k==='bday')toast('🎂 「今夜、友達の誕生日なのでサプライズをお願いします」と連絡があった')},4200)}catch(e){console.warn(e)}try{wxVisual()}catch(e){console.warn(e)}try{ensureP3();buildReno();buildPlace();buildStaff();buildTableNpc();buildCat()}catch(e){console.warn(e)}if(!G.tutorial){const d=pick(CHALL);G.chal={d,n:d.n()};G.special=null;if(S.day>=3){if(Math.random()<.28)G.special={k:'critic',t:rnd(.2,.7)};else if(Math.random()<.16)G.special={k:'legend',t:rnd(.2,.7)}}G.partyAt=G.ev.party?rnd(.35,.6):null;G.convT=rnd(18,30);buildDecor()}}},0);TALK=null;$('#talkBox').style.display='none';setTimeout(()=>{riRefresh();applyLight()},0);
+function newDay(o){try{applyGfx()}catch(e){}if(ST.board)clearBoardVis();setTimeout(()=>{if(G&&S&&!G.prac){G.ev=evToday();G.wx=G.tutorial?'sunny':wxOf(S.day);G.regPlan=regPlan();try{ensureP4();G.coupleToday=couplePlanToday();G.coupleAt=rnd(.15,.5);G.celebToday=celebPlanToday();G.celebAt=rnd(.25,.7);G.renAt=renDue()?rnd(.3,.7):null;ensureP5();endBlackout();G.hap=hapPlan();G.vipToday=(S.resv&&S.resv.day===S.day&&!G.tutorial&&!NET.on)?rnd(.12,.4):null;cupStart();setTimeout(perfWarm,1500);try{vqBottles();vqRoom();applyGfx()}catch(e){console.warn(e)}if(G.hap)setTimeout(()=>{if(G&&G.hap&&G.hap.k==='bday')toast('🎂 「今夜、友達の誕生日なのでサプライズをお願いします」と連絡があった')},4200)}catch(e){console.warn(e)}try{wxVisual()}catch(e){console.warn(e)}try{ensureP3();buildReno();buildPlace();buildStaff();buildTableNpc();buildCat()}catch(e){console.warn(e)}if(!G.tutorial){const d=pick(CHALL);G.chal={d,n:d.n()};G.special=null;if(S.day>=3){if(Math.random()<.28)G.special={k:'critic',t:rnd(.2,.7)};else if(Math.random()<.16)G.special={k:'legend',t:rnd(.2,.7)}}G.partyAt=G.ev.party?rnd(.35,.6):null;G.convT=rnd(18,30);buildDecor()}}},0);TALK=null;$('#talkBox').style.display='none';setTimeout(()=>{riRefresh();applyLight()},0);
  for(const gl of [...GLASSOBJS])gl.dispose();for(const s of SLOTS)s.glass=null;for(const pu of [...PUDDLES])removePuddle(pu);FLAIR=null;
  if(G)for(const c of G.customers){scene.remove(c.m.g);c.bub&&c.bub.remove()}
  G={time:0,dayLen:({easy:330,normal:290,hard:250})[S.diff||'normal']||270,customers:[],seats:[],active:null,clean:{...S.glasses},dirty:[],spawnT:4,phaseShown:0,nid:1,closing:false,paused:false,ended:false,evalT:0,repStart:S.rep,moneyStart:S.money,dishT:0,scrubAcc:0,
@@ -1280,7 +1280,7 @@ function newDay(o){if(ST.board)clearBoardVis();setTimeout(()=>{if(G&&S&&!G.prac)
  refreshLocks();D.ticket=1;
 }
 function refreshLocks(){
- for(const k in ST.bottles){const b=ST.bottles[k],u=ingUnlocked(k);b.visible=u;b.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)){o.material.transparent=true;if(o.userData.op0===undefined)o.userData.op0=o.material.opacity;o.material.opacity=u?o.userData.op0:.1}})}
+ for(const k in ST.bottles){ST.bottles[k].visible=ingUnlocked(k)}/* 使えないボトルは隠すだけ（以前は材質を薄くしていて、同じ材質の椅子なども透けて重くなっていた） */
  ST.taps.forEach(t=>{t.piv.visible=ingUnlocked(t.k)});
  for(const k in ST.garn){ST.garn[k].visible=ingUnlocked(k)}
  for(let i=0;i<7;i++)SEATOBJ[i].resv.visible=i>=S.up.seats;
@@ -1307,7 +1307,7 @@ function clocheTick(dt){const C=ST.cloche;if(!C)return;const A=P.act;
  else if(!(H&&H.kind==='cloche')){if(C.lift>0){C.lift=Math.max(0,C.lift-dt*.8);C.smoke.material.opacity*=.94}C.g.position.lerp(C.home.clone().add(V(0,C.lift*.2,0)),Math.min(1,dt*3))}}
 function clocheReveal(gl){const C=ST.cloche;gl.c.smoke=2;C.on=null;C.lift=1;const p=gl.g.position.clone().add(V(0,.12,0));for(let i=0;i<40;i++)emit(p,i%3?'#e0e0e0':'#bdbdbd',1,.35);noise(.8,600,.08,.4);applause();sfx.good();floatAt(p.clone().add(V(0,.2,0)),'✨ お披露目！','#ffd77a',22);addTrick(gl,'お披露目');
  for(const c of G.customers)if(['waiting','ordered','drinking','relax'].includes(c.status)&&Math.random()<.8)setTimeout(()=>say(c,pick(['おお〜！','すごい…！','きれい！','映える〜！']),2),Math.random()*700)}
-function flameFX(gl){const p=gl.g.position.clone().add(V(0,gl.def.inner.t+.06,0));for(let i=0;i<34;i++)emit(p,i%2?'#ffb040':'#ff6a1a',1,.3);noise(.45,1800,.12,.8);tone(180,.3,'sawtooth',.03);const fl=new THREE.PointLight(0xff8a30,4,1.2,2);fl.position.copy(p);scene.add(fl);let k=0;const iv=setInterval(()=>{k++;fl.intensity=Math.max(0,4-k*.4);if(k>10){clearInterval(iv);scene.remove(fl)}},40)}
+function flameFX(gl){const p=gl.g.position.clone().add(V(0,gl.def.inner.t+.06,0));for(let i=0;i<34;i++)emit(p,i%2?'#ffb040':'#ff6a1a',1,.3);noise(.45,1800,.12,.8);tone(180,.3,'sawtooth',.03);const fl=new THREE.Sprite(new THREE.SpriteMaterial({map:HALOTEX,color:0xff8a30,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));fl.scale.set(.7,.7,1);fl.raycast=()=>{};fl.position.copy(p);scene.add(fl);let k=0;const iv=setInterval(()=>{k++;fl.material.opacity=Math.max(0,.9-k*.09);if(k>10){clearInterval(iv);scene.remove(fl);fl.material.dispose()}},40)}
 const _up=new THREE.Vector3(0,1,0);function segTo(m,a,b,w){const d=b.clone().sub(a);const L=d.length();m.position.copy(a).add(b).multiplyScalar(.5);m.scale.set(w,Math.max(.001,L),w);m.quaternion.setFromUnitVectors(_up,d.normalize())}
 function autoBus(dt){if(!DX().bus)return;for(const st of G.seats){if(st.glasses.length&&st.cust&&st.cust.status!=='leave'){st.busT=(st.busT||0)+dt;if(st.busT>DX().bus){st.busT=0;for(const gl of st.glasses){G.dirty.push(gl.type);gl.dispose()}st.glasses=[];layoutSeat(st);floatAt(V(SEATX[st.i],1.25,-.8),'空きグラスを下げた→シンクへ','#c8faf6',13);sfx.clink()}}else st.busT=0}}
 function patMul0(){return 1+decorFx('pat')}
@@ -2126,13 +2126,15 @@ let FDT=.016;
 let pauseOrphan=0;
 let frameErr=0;
 function frame(now){requestAnimationFrame(frame);try{frameBody(now)}catch(e){console.error(e);frameErr++;if(G)G.paused=false}}
-function frameBody(now){if(SET.fps30&&now-last<30)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+function frameBody(now){if((SET.fps30||(!(S&&S.phase==='service')&&!PRAC&&!(typeof PHO!=='undefined'&&PHO.on)))&&now-last<30)return;const dt=Math.min(.05,(now-last)/1000);last=now;
  if(G&&S&&S.phase==='service'&&G.paused&&!PHO.on&&!PERF&&!ART&&!$('#ov').classList.contains('show')){pauseOrphan+=dt;if(pauseOrphan>.4){G.paused=false;const bp=$('#btnPause');if(bp)bp.textContent='Ⅱ'}}else pauseOrphan=0;lightFlicker(now/1000);decorTick(now/1000);try{wxTick(dt)}catch(e){}try{fpsMonitor();catTick(dt);artTick();perfTick(dt);vqTick(dt,T);vqRoomTick(dt);{const vb=$('#vsBtn');const on=!!(NET.on&&G&&G.net==='host'&&!VS.on&&S.phase==='service');if((vb.style.display!=='none')!==on)vb.style.display=on?'block':'none'}placeTick(now/1000)}catch(e){console.warn(e)}T+=dt;FDT=dt;try{pracTick(dt)}catch(e){console.warn(e)}
  if(!(S&&S.phase==='service'&&G&&!G.paused))loopSet('amb',false);
  if(S&&S.phase==='service'&&G&&!G.paused){update(dt*((PRAC&&PRAC.spd)||1));computeHand();hover=P.act?null:pickAt();if(hover)hover.root=actRoot(hover.act)}else hover=null;
  updateCamera(dt,T);if(G){updateHandVisual(T);rackRefresh();sinkRefresh();bottleLevels(dt)}
  if(S)renderHUD(T);
+ {const sm=renderer.shadowMap;if(gfxLv()==='high'){sm.autoUpdate=true}else{sm.autoUpdate=false;SHF=(SHF+1)%2;if(SHF===0)sm.needsUpdate=true}}/* 標準画質では影を1コマおきに更新 */
  renderer.render(scene,camera)}
+var SHF=0;
 
 /* ====================== FLOW / UI ====================== */
 function checkAch(){for(const a of ACH){if(!S.ach[a.id]&&a.c()){S.ach[a.id]=1;toast('🏆 実績解除：'+a.name);sfx.good();saveColl()}}}
@@ -3717,10 +3719,15 @@ function vqRoom(){if(!HQ()||BEAMS)return;BEAMS=new THREE.Group();const bm=new TH
 function vqRoomTick(dt){if(BEAMS){const L=LIGHTSET[(S&&S.light)||'warm']||LIGHTSET.warm;BEAMS.children.forEach(c=>c.material.color.setHex(L.pend));BEAMS.visible=!lowQ()&&!BLACK&&!PERF}if(MOTES){const p=MOTES.geometry.attributes.position;for(let i=0;i<p.count;i++){let y=p.getY(i)-dt*.02;if(y<1.1)y=2.8;p.setY(i,y);p.setX(i,p.getX(i)+Math.sin(T*.5+i)*dt*.01)}p.needsUpdate=true}}
 
 function applyGfx(root){const hi=gfxLv()==='high';(root||scene).traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m||!m.isMeshPhysicalMaterial)continue;const u=m.userData;if(u.tx==null){if(!(m.transmission>0))continue;u.tx=m.transmission;u.op1=m.opacity;u.op0=Math.min(m.opacity,.82)}const want=hi?u.tx:0;if(m.transmission!==want){m.transmission=want;m.opacity=hi?(u.op1??m.opacity):(u.op0??m.opacity);m.transparent=true;m.needsUpdate=true}}});
- if(MOTES)MOTES.visible=hi;if(BEAMS)BEAMS.visible=!lowQ()&&!BLACK&&!PERF}
+ if(MOTES)MOTES.visible=hi;if(BEAMS)BEAMS.visible=!lowQ()&&!BLACK&&!PERF;try{gfxLights(hi)}catch(e){}}
+/* 軽量化：標準・軽量画質では飾りの小さな電球を消す（光源が多いほど全部の物の描画が重くなる） */
+function gfxLights(hi){const keep=new Set([...LIGHTS.pend,LIGHTS.spot,PERFSPOT]);let ch=false;scene.traverse(o=>{if(!o.isPointLight&&!o.isSpotLight)return;if(keep.has(o)||o.userData.candle)return;if(o.visible!==hi){o.visible=hi;ch=true}});
+ const sp=LIGHTS.spot;if(sp){const ms=hi?2048:1024;if(sp.shadow.mapSize.x!==ms){sp.shadow.mapSize.set(ms,ms);if(sp.shadow.map){sp.shadow.map.dispose();sp.shadow.map=null}}}
+ const ty=hi?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;if(renderer.shadowMap.type!==ty){renderer.shadowMap.type=ty;ch=true}
+ if(ch)scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)})}
 const FPSM={t:0,n:0,sum:0,slow:0};
-function fpsMonitor(){const nw=performance.now();const dt=Math.min(.5,(nw-(FPSM.last||nw))/1000);FPSM.last=nw;if((SET.quality||'auto')!=='auto'||IS_TOUCH||!S||S.phase!=='service'||document.hidden)return;FPSM.t+=dt;FPSM.n++;FPSM.sum+=dt;if(FPSM.t<2.5)return;const avg=FPSM.sum/FPSM.n;FPSM.t=0;FPSM.n=0;FPSM.sum=0;
- if(avg>1/38){FPSM.slow++;if(FPSM.slow>=2&&AUTOQ!=='low'){AUTOQ=AUTOQ==='high'?'mid':'low';FPSM.slow=0;fit();toast(`🖥 動きが重いので、画質を自動で「${AUTOQ==='mid'?'標準':'軽量'}」に下げました（設定で変更できます）`)}}else FPSM.slow=0}
+function fpsMonitor(){const nw=performance.now();const dt=Math.min(.5,(nw-(FPSM.last||nw))/1000);FPSM.last=nw;if((SET.quality||'auto')!=='auto'||IS_TOUCH||document.hidden)return;const svc=!!(S&&S.phase==='service');if(FPSM.svc!==svc){FPSM.svc=svc;FPSM.t=0;FPSM.n=0;FPSM.sum=0;FPSM.slow=0;return}FPSM.t+=dt;FPSM.n++;FPSM.sum+=dt;if(FPSM.t<2.5)return;const avg=FPSM.sum/FPSM.n;FPSM.t=0;FPSM.n=0;FPSM.sum=0;
+ if(avg>(svc?1/38:1/22)){FPSM.slow++;if(FPSM.slow>=2&&AUTOQ!=='low'){AUTOQ=AUTOQ==='high'?'mid':'low';FPSM.slow=0;fit();toast(`🖥 動きが重いので、画質を自動で「${AUTOQ==='mid'?'標準':'軽量'}」に下げました（設定で変更できます）`)}}else FPSM.slow=0}
 
 $('#vsBtn').onclick=e=>{e.stopPropagation();vsStart()};$('#vsBtn').onpointerdown=e=>e.stopPropagation();
 $('#loading').remove();
