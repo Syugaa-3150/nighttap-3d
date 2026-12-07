@@ -1,6 +1,10 @@
+import os as _o,pathlib as _pl
+W=_o.environ.get('IKOI_WORK') or ('/home/claude' if _o.path.isdir('/home/claude') else _o.path.dirname(_o.path.abspath(__file__)))
+URL_V2=_pl.Path(W,'v2','index.html').as_uri()
+URL_SITE=_pl.Path(W,'site','index.html').as_uri()
 import asyncio,sys,json
 from playwright.async_api import async_playwright
-ROOT='/home/claude/v2/node_modules/three/'
+ROOT=_o.path.join(W,'v2','node_modules','three')+_o.sep
 async def route(r):
     u=r.request.url
     if 'cdn.jsdelivr.net/npm/three@0.160.0/' in u:
@@ -28,7 +32,7 @@ async def main():
         errs=[]
         pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route('**/*',route)
-        await pg.goto('file:///home/claude/v2/index.html')
+        await pg.goto(URL_V2)
         await pg.wait_for_timeout(2000)
         await pg.evaluate("__dbg.renderer.setPixelRatio(0.3);__dbg.renderer.shadowMap.enabled=false")
         await pg.click('#tNew'); await pg.click('#hGo')
@@ -84,7 +88,7 @@ async def main():
           }catch(e){out.push('ERR '+e.message)}return out.join('\\n')})()""")
         print(r)
         await pg.wait_for_timeout(2500)
-        await pg.screenshot(path='/home/claude/u7.png')
+        await pg.screenshot(path=_o.path.join(W,'u7.png'))
         print(errs)
         await b.close()
 asyncio.run(main())

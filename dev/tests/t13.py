@@ -1,3 +1,7 @@
+import os as _o,pathlib as _pl
+W=_o.environ.get('IKOI_WORK') or ('/home/claude' if _o.path.isdir('/home/claude') else _o.path.dirname(_o.path.abspath(__file__)))
+URL_V2=_pl.Path(W,'v2','index.html').as_uri()
+URL_SITE=_pl.Path(W,'site','index.html').as_uri()
 import asyncio,sys
 from playwright.async_api import async_playwright
 exec(open('t7.py').read().split('async def main')[0])
@@ -8,7 +12,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400]))
         await pg.add_init_script("localStorage.setItem('nighttap3d_settings',JSON.stringify({viewMode:'cursor'}))")
         await pg.route('**/*',route)
-        await pg.goto('file:///home/claude/v2/index.html'); await pg.wait_for_timeout(2500)
+        await pg.goto(URL_V2); await pg.wait_for_timeout(2500)
         await pg.evaluate("__dbg.renderer.setPixelRatio(0.3);__dbg.renderer.shadowMap.enabled=false")
         await pg.click('#tNew'); await pg.click('[data-sn="1"]'); await pg.click('[data-diff="easy"]'); await pg.click('#tN'); await pg.wait_for_timeout(800)
         await pg.evaluate("(()=>{"+HELP+"})()")
@@ -24,7 +28,7 @@ async def main():
         # shop-phase practice start/end
         r=await pg.evaluate("""(()=>{const d=__dbg;d.S.phase='shop';d.openShop('skill');const n=document.querySelectorAll('[data-prac]').length;const a0=1;const a='prac from shop: phase='+d.S.phase+' G.prac='+d.G.prac+' btns='+n;return a+' | after: phase='+d.S.phase+' ov='+document.querySelector('#ov').classList.contains('show')+' txt='+document.querySelector('#ov').innerText.slice(0,30).replace(/\\n/g,' ')})()""")
         print(r)
-        await pg.screenshot(path='/home/claude/skilltab.png',timeout=120000)
+        await pg.screenshot(path=_o.path.join(W,'skilltab.png'),timeout=120000)
         r=await pg.evaluate("""(()=>{const d=__dbg;d.pracStart('flip');d.goTitle();return 'goTitle: prac='+!!d.PRAC+' phase='+d.S.phase})()""")
         print(r)
         print('errs',errs[:6]); await b.close()

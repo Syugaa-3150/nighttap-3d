@@ -1,3 +1,7 @@
+import os as _o,pathlib as _pl
+W=_o.environ.get('IKOI_WORK') or ('/home/claude' if _o.path.isdir('/home/claude') else _o.path.dirname(_o.path.abspath(__file__)))
+URL_V2=_pl.Path(W,'v2','index.html').as_uri()
+URL_SITE=_pl.Path(W,'site','index.html').as_uri()
 import asyncio,json
 from playwright.async_api import async_playwright
 exec(open('t7.py').read().split('async def main')[0])
@@ -9,7 +13,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.add_init_script("localStorage.setItem('nighttap3d_settings',JSON.stringify({viewMode:'cursor'}))")
         await pg.route('**/*',route)
-        await pg.goto('file:///home/claude/v2/index.html'); await pg.wait_for_timeout(2500)
+        await pg.goto(URL_V2); await pg.wait_for_timeout(2500)
         await pg.evaluate("__dbg.renderer.setPixelRatio(0.3)")
         await pg.click('#tNew'); await pg.click('[data-sn="1"]'); await pg.click('[data-diff="normal"]'); await pg.click('#tN'); await pg.wait_for_timeout(800)
         await pg.evaluate("(()=>{"+HELP+"})()")
@@ -24,8 +28,8 @@ async def main():
               const gl=A.glass;if(!gl)return 'no glass';for(const q in gl.c.ings)delete gl.c.ings[q];
               const bt=d.ST.bottles[k];const yaw=bt.position.x<-1.2?0:1;d.cvSet(1,bt.position.x<-1.2?0:(bt.position.x>1?2:1));
               d.camera.rotation.set(-.55,bt.position.x<-1.2?.75:0,0);d.scene.updateMatrixWorld();d.camera.updateMatrixWorld();
-              T.click(bt.position.clone().add(V(0,.1,0)));T.tick(1);
-              const held=d.H&&d.H.kind==='bottle'&&d.H.k===k;
+              for(const hy of [.1,.27,.18,.05,.35]){T.click(bt.position.clone().add(V(0,hy,0)));T.tick(1);if(d.H&&d.H.kind==='bottle'&&d.H.k===k)break;d.returnHand();T.tick(1)}
+              const held=!!(d.H&&d.H.kind==='bottle'&&d.H.k===k);
               d.camera.rotation.set(-.6,0,0);d.camera.updateMatrixWorld();
               T.down(gl.m?gl.m.position.clone().add(V(0,.15,0)):A.pos.clone().add(V(0,.15,0)));T.moveBy(40,0);
               let i=0;while(d.P.down&&i++<30)T.tick(1);T.up();T.tick(1);

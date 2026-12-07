@@ -1,3 +1,7 @@
+import os as _o,pathlib as _pl
+W=_o.environ.get('IKOI_WORK') or ('/home/claude' if _o.path.isdir('/home/claude') else _o.path.dirname(_o.path.abspath(__file__)))
+URL_V2=_pl.Path(W,'v2','index.html').as_uri()
+URL_SITE=_pl.Path(W,'site','index.html').as_uri()
 import asyncio,sys
 from playwright.async_api import async_playwright
 exec(open('t7.py').read().split('async def main')[0])
@@ -8,7 +12,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:300]))
         pg.on('console',lambda m:errs.append('C:'+m.text[:300]) if m.type=='error' else None)
         await pg.route('**/*',route)
-        await pg.goto('file:///home/claude/v2/index.html'); await pg.wait_for_timeout(2000)
+        await pg.goto(URL_V2); await pg.wait_for_timeout(2000)
         await pg.evaluate("__dbg.renderer.setPixelRatio(0.3);__dbg.renderer.shadowMap.enabled=false")
         await pg.click('#tNew'); await pg.click('[data-sn="1"]'); await pg.click('[data-diff="%s"]'%sys.argv[1]); await pg.wait_for_timeout(200); await pg.click('#tY'); await pg.wait_for_timeout(800)
         await pg.click('#tutBtn')

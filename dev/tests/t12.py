@@ -1,3 +1,7 @@
+import os as _o,pathlib as _pl
+W=_o.environ.get('IKOI_WORK') or ('/home/claude' if _o.path.isdir('/home/claude') else _o.path.dirname(_o.path.abspath(__file__)))
+URL_V2=_pl.Path(W,'v2','index.html').as_uri()
+URL_SITE=_pl.Path(W,'site','index.html').as_uri()
 import asyncio,sys,json
 from playwright.async_api import async_playwright
 exec(open('t7.py').read().split('async def main')[0])
@@ -10,7 +14,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)+(e.stack or '')[:400]))
         await pg.add_init_script("localStorage.setItem('nighttap3d_settings',JSON.stringify({viewMode:'cursor'}))")
         await pg.route('**/*',route)
-        await pg.goto('file:///home/claude/v2/index.html'); await pg.wait_for_timeout(2500)
+        await pg.goto(URL_V2); await pg.wait_for_timeout(2500)
         await pg.evaluate("__dbg.renderer.setPixelRatio(0.3);__dbg.renderer.shadowMap.enabled=false")
         await pg.click('#tNew'); await pg.click('[data-sn="1"]'); await pg.click('[data-diff="normal"]'); await pg.click('#tN'); await pg.wait_for_timeout(800)
         await pg.evaluate("(()=>{const d=__dbg;for(const k in d.RECIPES)d.S.unlocked[k]=1;for(const k in d.S.stock)d.S.stock[k]=5000;d.S.money=500000;})()")
@@ -21,7 +25,7 @@ async def main():
             shot = sid in SHOT
             for i in range(60):
                 busy=await pg.evaluate('''(n)=>{const d=__dbg;for(let i=0;i<n;i++){if(!d.PRAC||!(d.PRAC.demo||d.PRAC.drive))break;d.pracTick(.05);if(d.S.phase==='service'&&!d.G.paused)d.update(.05*(d.PRAC?d.PRAC.spd:1));d.computeHand()}return !!(d.PRAC&&(d.PRAC.demo||d.PRAC.drive))}''',25)
-                if shot and i==3: await pg.screenshot(path=f'/home/claude/pr_{sid}.png',timeout=120000)
+                if shot and i==3: await pg.screenshot(path=_o.path.join(W,f'pr_{sid}.png'),timeout=120000)
                 if not busy: break
             print('  demo done after',i,'state',await pg.evaluate("JSON.stringify({ng:__dbg.PRAC&&__dbg.PRAC.ngMsg,txt:document.querySelector('#pracBox').innerText.slice(0,80)})"))
             res=[]

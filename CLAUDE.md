@@ -28,9 +28,9 @@
 - 開発版には `window.__dbg={...};`（1行）があり、公開版では消す。
 
 ## dev/ フォルダ（開発用。公開ページからは使われない）
-- `dev/make_dev.py`：公開版 `index.html` ＋ `dev/dbg_line.js` → 開発版 `/home/claude/v2/index.html`。新しい作業環境では最初にこれを実行。
+- `dev/make_dev.py`：公開版 `index.html` ＋ `dev/dbg_line.js` → 開発版 `<作業場所>/v2/index.html`（クラウドは `/home/claude`、自分のPCはリポジトリの `.work/`）。新しい作業環境では最初にこれを実行。
 - `dev/build.py`：開発版 → 公開版 `index.html`（`__dbg` を消し、CSP を確認）。`make_dev` と完全に逆変換。
-- `dev/tests/`：自動テスト。`cp dev/tests/*.py /home/claude/` してそこで実行（`t7.py` を共通部品として読む）。three は `cd /home/claude/v2 && npm i three@0.160.0`。
+- `dev/tests/`：自動テスト。`dev/tests/*.py` を作業場所（クラウドは `/home/claude/`）にコピーしてそこで実行（`t7.py` を共通部品として読む）。three は `cd /home/claude/v2 && npm i three@0.160.0`。
   - 回帰：`f_t22.py`（チュートリアル通し）、`stress.py`（負荷）、`h_t23.py`（全メニュー自動作成）。公開版スモーク：`tb.py`。
   - 練習場：`t12.py [技id,...]`、レイヤー・スライド等：`t13.py`。
   - 実際に注ぐ：`pour_real.py`（ボトルを持ってグラスに注ぎ、ml が増えるか）。`h_t23.py` は手順を自動で済ませるので注ぐ速さ（`ING.rate`＝ml/秒、度数ではない）は確かめられない。新しい材料を足したら必ずこれも回す。
